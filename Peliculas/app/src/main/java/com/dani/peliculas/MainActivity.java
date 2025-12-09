@@ -49,13 +49,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        SharedPreferences prefs = getSharedPreferences("favoritos", MODE_PRIVATE);
-
-        for (Pelicula p : peliculas) {
-            boolean fav = prefs.getBoolean(p.getTitulo(), false);
-            p.setFavorita(fav);
-        }
-
         Datos datos = new Datos();
         peliculas = datos.rellenaPeliculas();
 
@@ -153,27 +146,55 @@ public class MainActivity extends AppCompatActivity {
 
             RecyclerView rvpelis = findViewById(R.id.rvpelis);
 
-            if (!mostrandoFavoritos) {
-                ArrayList<Pelicula> favoritas = obtenerFavoritas();
+                if (!mostrandoFavoritos) {
 
-                AdaptadorPelicula adaptadorFavoritos = new AdaptadorPelicula(favoritas);
-                rvpelis.setAdapter(adaptadorFavoritos);
+                    ArrayList<Pelicula> favoritas = obtenerFavoritas();
 
-                actionBar.setTitle("Favoritos (" + favoritas.size() + ")");
-                mostrandoFavoritos = true;
+                    AdaptadorPelicula adaptadorFavoritos = new AdaptadorPelicula(favoritas);
+                    rvpelis.setAdapter(adaptadorFavoritos);
 
-            } else {
-                AdaptadorPelicula adaptadorCompleto = new AdaptadorPelicula(peliculas);
-                rvpelis.setAdapter(adaptadorCompleto);
+                    actionBar.setTitle("Favoritos (" + favoritas.size() + ")");
+                    mostrandoFavoritos = true;
 
-                actionBar.setTitle("Películas (" + peliculas.size() + ")");
-                mostrandoFavoritos = false;
-            }
+                } else {
 
-            return true;
+                    AdaptadorPelicula adaptadorCompleto = new AdaptadorPelicula(peliculas);
+                    rvpelis.setAdapter(adaptadorCompleto);
+
+                    actionBar.setTitle("Películas (" + peliculas.size() + ")");
+                    mostrandoFavoritos = false;
+                }
+
+                return true;
+
         }
-
-
         return super.onOptionsItemSelected(item);
     }
+
+    //Para que salgan las portadas en favoritos
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        // Volver a leer favoritos guardados
+        SharedPreferences prefs = getSharedPreferences("favoritos", MODE_PRIVATE);
+
+        for (Pelicula p : peliculas) {
+            boolean fav = prefs.getBoolean(p.getTitulo(), false);
+            p.setFavorita(fav);
+        }
+
+        // Si estás en favoritos, vuelve a mostrarlos actualizados
+        RecyclerView rvpelis = findViewById(R.id.rvpelis);
+
+        if (mostrandoFavoritos) {
+            ArrayList<Pelicula> favoritas = obtenerFavoritas();
+            rvpelis.setAdapter(new AdaptadorPelicula(favoritas));
+            actionBar.setTitle("Favoritos (" + favoritas.size() + ")");
+        } else {
+            rvpelis.setAdapter(new AdaptadorPelicula(peliculas));
+            actionBar.setTitle("Películas (" + peliculas.size() + ")");
+        }
+    }
+
 }
